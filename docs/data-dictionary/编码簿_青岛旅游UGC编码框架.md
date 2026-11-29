@@ -1,5 +1,7 @@
 # 编码簿
 
+> **表情与话题标签改由程序判断（2026年11月29日，v3.25.5）**：V2 `has_emoji`、`has_hashtag`由程序按冻结正文判断并预填，编码员只读不改，规则`emoji-hashtag-machine-20261129`。表情包图片不计入；其余V2字段仍人工判断。判据以[编码表](编码表.md#emoji-hashtag-machine-20261129)为准。
+
 > **非旅游定位（2026年11月19日，v3.25.4）**：个人定位新增`NON_TRAVEL`“明确非旅游定位”，规则`creator-positioning-non-travel-20261119`。简介或含义清楚的认证明确写了旅游以外的创作定位（如美妆博主、数码UP主），且没有旅游或目的地体验相关定位时使用；兼有相关定位仍记`CLEAR`。`NOT_SEEN`收窄为既无相关定位、也无明确非旅游定位。主比较不变。旧`NOT_SEEN`答案不自动改写，须按原资料复核。判据以[编码表](编码表.md#creator-positioning-non-travel-20261119)为准。
 
 > **研究平台（2026年11月19日，v3.25.3）**：研究只用抖音、微博、小红书、知乎四个平台，不再使用B站；`platform`取值相应删去B站。试编码从四平台抽取，篇数默认按数据量加权分配。以[编码表](编码表.md#coding-sample-20261110)为准。
@@ -51,10 +53,10 @@
 > ——青岛旅游UGC文本主线+视觉辅助编码框架
 >
 > 文档状态：`CURRENT_ALIGNED`
-> 上位标准：`编码表.md` v3.25.4（四平台研究范围，个人定位新增NON_TRAVEL，内容标签基线v3.24.12）、`embedding-semantic-20261011`分段决定及`semantic-conservative-20261019`保守粒度冻结规范（含`section-heading-20261018`小节题头规则）；发生冲突时以编码表为准
+> 上位标准：`编码表.md` v3.25.5（四平台研究范围，个人定位新增NON_TRAVEL，表情与话题标签改由程序判断，内容标签基线v3.24.13）、`embedding-semantic-20261011`分段决定及`semantic-conservative-20261019`保守粒度冻结规范（含`section-heading-20261018`小节题头规则）；发生冲突时以编码表为准
 > 执行成熟度：内容轨继续原安排；V0改为主体、公开定位与规模独立记录，平台承接、正式分组和独立验证待完成。旧任务包及25／50名安排不得自动恢复。
 
-> 内部文档版本：`v3.25.4-positioning-non-travel.1`（本次同步非旅游定位；四平台范围沿用`v3.25.3-four-platforms.1`；内容规则沿用当前编码表，本文件不独立定义规则）
+> 内部文档版本：`v3.25.5-emoji-hashtag-machine.1`（本次同步表情与话题标签的程序判断；非旅游定位沿用`v3.25.4-positioning-non-travel.1`；四平台范围沿用`v3.25.3-four-platforms.1`；内容规则沿用当前编码表，本文件不独立定义规则）
 > Excel执行模板：固定文件`data/annotations/templates/all-label-manual-coding.xlsx`，内部模板版本`all-label-manual-coding-v2.6`
 > **身份记录更新（2026年10月29日）**：采用[定位与规模分开记录](编码表.md#creator-positioning-scale-separated-20261029)，旧三组名称只解释历史答案。
 > **公开定位与比较口径**：所有个人账号判断定位，不因低粉跳过；最终三组／四组及规模分档未定。
@@ -366,8 +368,8 @@ V1只记录帖子中是否存在可直接观察的商业披露，不根据正面
 | media_type | 定类 | TEXT_ONLY / IMAGE_TEXT / VIDEO_TEXT / LIVE | 帖子媒体形态 |
 | text_length | 整数 | 字符数 | 帖文总长度 |
 | image_count | 整数 | 张数 | 配图数量 |
-| has_emoji | 0/1 | — | 帖文是否含表情包/emoji |
-| has_hashtag | 0/1 | — | 帖文是否含#话题标签 |
+| has_emoji | 0/1 | — | 帖文是否含emoji或平台表情码；程序判断，见[编码表](编码表.md#emoji-hashtag-machine-20261129) |
+| has_hashtag | 0/1 | — | 帖文是否含#话题标签；程序判断，见[编码表](编码表.md#emoji-hashtag-machine-20261129) |
 | destination_type | 定类，整帖单选 | NATURE / CULTURE / CITY / RESORT / MIXED / NONE | 按全文重心判断；NONE表示完整文本未呈现明确取向 |
 
 **主要目的地类型按整篇判断：** 保留自然、文化、城市、度假、混合五类，新增NONE“未呈现明确取向”，六选一。城市取向可包含海岸、历史建筑、餐饮等城市体验组成部分，不因资源多样自动选混合；位于城市也不能单独推出城市取向。混合用于不同取向均有实质展开、全文无清晰主次的情形。完整文本仅报告一般出游、到访或打卡、没有具体取向时选NONE；短文只要取向明确仍选相应类别，不按字数或旅行关键词代填。已有具体主题却难以归类时标疑问，必要时暂未解决；材料缺失或损坏另报材料问题，两者均不填NONE。NONE是正式类别值，不是NA、空白或“不知道”，其他字段照常独立判断。定义与自拟对照以[编码表](编码表.md#destination-orientation-none-20261025)为准。
@@ -808,8 +810,8 @@ V0不得把同一作者的多篇帖子展开为多个角色样本。规范化记
 | media_type | str | V2 | 帖子媒体形态 |
 | text_length | int | V2 | 帖文字数 |
 | image_count | int | V2 | 配图数量 |
-| has_emoji | int | V2 | 0/1 |
-| has_hashtag | int | V2 | 0/1 |
+| has_emoji | int | V2 | 0/1；程序判断 |
+| has_hashtag | int | V2 | 0/1；程序判断 |
 | destination_type | str | V2 | 整帖总体取向单选：NATURE/CULTURE/CITY/RESORT/MIXED；按全文重心人工判断，不由片段标签推导 |
 | review_flags_json | json | — | 本行被编码员主动标为疑问的字段映射；没有疑问时为空 |
 | review_notes_json | json | — | 被标记字段的原因、替代值和一句说明 |
@@ -1185,6 +1187,7 @@ RQ1描述内容策略，RQ2描述资源、属性及表达方向，RQ3比较策�
 
 | 内部版本 | 日期 | 变更 |
 |----------|------|------|
+| v3.25.5-emoji-hashtag-machine.1 | 2026-11-29 | V2 `has_emoji`、`has_hashtag`改由程序按冻结正文判断并预填，编码员只读；表情包图片不计入；其余V2字段仍人工判断。旧人工答案不改写，分析按规则重算 |
 | v3.25.4-positioning-non-travel.1 | 2026-11-19 | 个人定位新增NON_TRAVEL“明确非旅游定位”：有明确非旅游创作定位、无旅游相关定位时使用，兼有相关定位仍记CLEAR；NOT_SEEN相应收窄。主比较和四平台范围不变；旧NOT_SEEN不自动改写，平台作者模板待加选项。因同日v3.25.3已用于四平台范围，本条顺延编号 |
 | v3.25.3-four-platforms.1 | 2026-11-19 | 研究平台改为抖音、微博、小红书、知乎四个，不再使用B站，`platform`取值删去B站。试编码从四平台抽取合计100篇，篇数默认按数据量加权分配，种子与配额写入审计。标签与字段不变 |
 | v3.24.12-art-exhibits-sample.1 | 2026-11-10 | V4新增RS-R-ART“文物与艺术展品”，Layer 2增至14项、二元字段增至20个。试编码改为编码平台从五平台自动随机抽取合计100篇完整帖子。平台模板未改，旧答案缺列不补0 |
